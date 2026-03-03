@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Goals & Plans</title>
+
+<style>
+
+body{
+margin:0;
+background:#0e1d2e;
+color:#f4f4f4;
+font-family:Arial, Helvetica, sans-serif;
+display:flex;
+flex-direction:column;
+height:100vh;
+}
+
+h1{
+text-align:center;
+color:#ff6400;
+margin:20px 0 10px 0;
+}
+
+.game{
+flex:1;
+display:flex;
+flex-direction:column;
+justify-content:space-between;
+align-items:center;
+padding:20px;
+}
+
+.sentence{
+font-size:1.6rem;
+text-align:center;
+max-width:900px;
+line-height:2.2;
+padding:25px;
+background:#13283f;
+border-radius:20px;
+}
+
+.dropzone{
+display:inline-block;
+min-width:70px;
+border-bottom:2px dashed #ff6400;
+margin:4px;
+padding:5px;
+}
+
+.completed{
+box-shadow:0 0 25px #ff6400;
+background:#1f3f5b;
+}
+
+.word-area{
+width:100%;
+max-width:900px;
+display:flex;
+flex-wrap:wrap;
+justify-content:center;
+gap:12px;
+margin-top:30px;
+}
+
+.word{
+background:#ff6400;
+color:#0e1d2e;
+padding:8px 14px;
+border-radius:12px;
+cursor:pointer;
+user-select:none;
+transition:0.2s;
+}
+
+.word:hover{
+transform:scale(1.05);
+}
+
+.controls{
+margin-top:20px;
+display:flex;
+gap:20px;
+}
+
+button{
+background:#ff6400;
+color:#0e1d2e;
+border:none;
+padding:10px 20px;
+border-radius:12px;
+cursor:pointer;
+font-weight:bold;
+}
+
+button:hover{
+opacity:0.8;
+}
+
+.audio-btn{
+margin-left:10px;
+padding:6px 12px;
+font-size:0.9rem;
+}
+
+@media(max-width:768px){
+.sentence{
+font-size:1.2rem;
+}
+}
+
+</style>
+</head>
+<body>
+
+<h1>🎯 Goals & Plans</h1>
+
+<div class="game">
+
+<div id="sentenceContainer"></div>
+
+<div class="word-area" id="wordArea"></div>
+
+<div class="controls">
+<button onclick="nextQuestion()">Next ➜</button>
+<button onclick="resetQuestion()">Reset</button>
+</div>
+
+</div>
+
+<script>
+
+const questions = [
+
+"What is one thing you want to improve in English this semester?",
+
+"What is one personal goal you have for this year?",
+
+"If this year was a movie, what would the title be?",
+
+"What new habit would you like to start?",
+
+"What are you most excited about right now?"
+
+];
+
+let current = 0;
+let selectedWord = null;
+
+function loadQuestion(){
+
+const sentenceContainer = document.getElementById("sentenceContainer");
+const wordArea = document.getElementById("wordArea");
+
+sentenceContainer.innerHTML="";
+wordArea.innerHTML="";
+selectedWord=null;
+
+let sentenceDiv = document.createElement("div");
+sentenceDiv.className="sentence";
+
+let cleanText = questions[current].replace("?","").split(" ");
+
+cleanText.forEach(word=>{
+let span=document.createElement("span");
+span.className="dropzone";
+span.dataset.word=word;
+sentenceDiv.appendChild(span);
+sentenceDiv.append(" ");
+});
+
+sentenceDiv.append("?");
+
+let audioBtn=document.createElement("button");
+audioBtn.textContent="🔊 Listen";
+audioBtn.className="audio-btn";
+audioBtn.onclick=()=>speak(questions[current]);
+sentenceDiv.appendChild(document.createElement("br"));
+sentenceDiv.appendChild(audioBtn);
+
+sentenceContainer.appendChild(sentenceDiv);
+
+let words = shuffle([...cleanText]);
+
+words.forEach(word=>{
+let div=document.createElement("div");
+div.className="word";
+div.textContent=word;
+
+div.onclick=()=>{
+selectedWord=div;
+document.querySelectorAll(".word").forEach(w=>w.style.opacity="1");
+div.style.opacity="0.6";
+};
+
+wordArea.appendChild(div);
+});
+
+addDropLogic();
+}
+
+function addDropLogic(){
+
+document.querySelectorAll(".dropzone").forEach(zone=>{
+zone.onclick=()=>{
+if(selectedWord && zone.textContent===""){
+if(selectedWord.textContent===zone.dataset.word){
+
+zone.textContent=selectedWord.textContent;
+zone.style.borderBottom="2px solid #2ecc71";
+
+selectedWord.remove();
+selectedWord=null;
+
+checkCompletion();
+}
+}
+};
+});
+}
+
+function checkCompletion(){
+let zones=document.querySelectorAll(".dropzone");
+let complete=true;
+
+zones.forEach(z=>{
+if(z.textContent==="") complete=false;
+});
+
+if(complete){
+document.querySelector(".sentence").classList.add("completed");
+}
+}
+
+function nextQuestion(){
+if(current < questions.length-1){
+current++;
+loadQuestion();
+}
+}
+
+function resetQuestion(){
+loadQuestion();
+}
+
+function shuffle(arr){
+return arr.sort(()=>Math.random()-0.5);
+}
+
+function speak(text){
+let utterance=new SpeechSynthesisUtterance(text);
+utterance.lang="en-US";
+utterance.rate=0.95;
+speechSynthesis.speak(utterance);
+}
+
+loadQuestion();
+
+</script>
+
+</body>
+</html>
